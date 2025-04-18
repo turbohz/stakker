@@ -524,6 +524,9 @@ pub mod sync;
 pub mod task;
 mod timers;
 
+#[cfg(feature="user-instant")]
+pub mod time;
+
 #[cfg(test)]
 mod test;
 

@@ -12,7 +12,15 @@ use std::collections::{HashMap, VecDeque};
 use std::fmt::Arguments;
 use std::mem;
 use std::ops::{Deref, DerefMut};
-use std::time::{Duration, Instant, SystemTime};
+
+#[cfg(feature="user-instant")]
+use crate::time::{Duration, Instant};
+#[cfg(not(feature="user-instant"))]
+use std::time::{Duration, Instant};
+#[cfg(feature="user-system-time")]
+use crate::time::SystemTime;
+#[cfg(not(feature="user-system-time"))]
+use std::time::SystemTime;
 
 /// The external interface to the actor runtime
 ///

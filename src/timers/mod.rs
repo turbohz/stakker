@@ -3,7 +3,11 @@ use std::cmp::Ordering;
 use std::collections::btree_map::Entry;
 use std::collections::BTreeMap;
 use std::mem;
+
+#[cfg(not(feature="user-instant"))]
 use std::time::{Duration, Instant};
+#[cfg(feature="user-instant")]
+use crate::time::{Duration, Instant};
 
 // TODO: Switch to N-ary Heap for storing (WrapTime, slot-index),
 // e.g. Octonary heap, and use slots for normal timers as well as
