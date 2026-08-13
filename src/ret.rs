@@ -51,6 +51,16 @@ impl<M> Ret<M> {
         }
     }
 
+    /// Generates a new [`Ret`] instance, that accepts messages of some other type.
+    pub fn map<N,Mapper>(self, map:Mapper) -> Ret<N>
+    where Mapper: FnOnce(N) -> M + 'static {
+        Ret::new(move |val: Option<N>| {
+            if let Some(val) = val {
+                self.ret(map(val));
+            }
+        })
+    }
+
     /// Create a [`Ret`] instance that performs an arbitrary action
     /// with the message on being called.  The call is made
     /// synchronously at the point that the message is forwarded.

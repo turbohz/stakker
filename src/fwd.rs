@@ -58,6 +58,12 @@ impl<M> Fwd<M> {
         Self(FwdRc::new(f))
     }
 
+    /// Generates a new [`Fwd`] instance, that accepts messages of some other type.
+    pub fn map<N,Mapper>(self, map:Mapper) -> Fwd<N>
+    where Mapper: Fn(N) -> M + 'static {
+        Fwd::new(move |val: N| self.fwd(map(val)))
+    }
+
     /// Create a [`Fwd`] instance that queues calls to an actor.  The
     /// `Fn` provided must be `Copy` because on each invocation a new
     /// copy is made and put on the queue.  Use [`Ret`] instead if
