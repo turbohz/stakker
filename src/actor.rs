@@ -2,6 +2,7 @@ use crate::queue::FnOnceQueue;
 use crate::rc::ActorRc;
 use crate::{core::Nexus, ret, ret_some_do, Core, Deferrer, LogID, Ret, Share2, Stakker};
 use slab::Slab;
+use std::any::Any;
 use std::error::Error;
 use std::fmt;
 use std::ops::{Deref, DerefMut};
@@ -385,6 +386,7 @@ impl<A> Actor<A> {
     fn log_termination(&self, core: &mut Core, died: &StopCause) {
         if cfg!(feature = "logger") {
             match died {
+                StopCause::Returned(_) |
                 StopCause::Stopped => core.log_span_close(self.id(), format_args!(""), |_| {}),
                 StopCause::Failed(e) => {
                     core.log_span_close(self.id(), format_args!("{}", e), |out| {
@@ -513,6 +515,10 @@ impl<A> Clone for Actor<A> {
     }
 }
 
+pub trait Returns: 'static {
+    type Value;
+}
+
 /// Indicates reason for actor termination
 ///
 /// In case of failure, this is not intended to provide a full
@@ -524,6 +530,12 @@ impl<A> Clone for Actor<A> {
 /// To trace back exactly what happened, enable the **logger** feature
 /// and record the `Open` and `Close` events.
 pub enum StopCause {
+
+    /// Actor terminated using [`Cx::return`]
+    ///
+    /// [`Cx::return`]: struct.Cx.html#method.return
+    Returned(Box<dyn Any>),
+
     /// Actor terminated using [`Cx::stop`]
     ///
     /// [`Cx::stop`]: struct.Cx.html#method.stop
@@ -558,6 +570,7 @@ impl StopCause {
 impl std::fmt::Display for StopCause {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Returned(_) => write!(f, "Actor returned"),
             Self::Stopped => write!(f, "Actor stopped"),
             Self::Failed(e) => write!(f, "Actor failed: {}", e),
             Self::Killed(e) => write!(f, "Actor was killed: {}", e),
@@ -613,6 +626,12 @@ impl<'a, A> Cx<'a, A> {
     #[inline]
     pub fn id(&self) -> LogID {
         self.this.id()
+    }
+
+    pub fn return_val<T:Any>(&mut self, val:T) {
+        if self.die.is_none() {
+            self.die = Some(StopCause::Returned(Box::new(val)));
+        }
     }
 
     /// Indicate successful termination of the actor.  As soon as the

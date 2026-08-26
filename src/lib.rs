@@ -493,7 +493,7 @@
 
 pub use crate::core::{Core, Stakker};
 pub use crate::log::{LogFilter, LogID, LogLevel, LogLevelError, LogRecord, LogVisitor};
-pub use actor::{Actor, ActorOwn, ActorOwnAnon, ActorOwnSlab, Cx, StopCause};
+pub use actor::{Actor, ActorOwn, ActorOwnAnon, ActorOwnSlab, Cx, StopCause, Returns};
 pub use deferrer::Deferrer;
 pub use fwd::Fwd;
 pub use ret::Ret;

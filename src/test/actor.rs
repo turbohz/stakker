@@ -189,18 +189,21 @@ test_fn!(
 
 test_fn!(
     fn stopcause() {
-        let s0 = StopCause::Stopped;
-        let s1 = StopCause::Failed(Box::new(StringError("TEST".to_string())));
-        let s2 = StopCause::Killed(Box::new(StringError("TEST".to_string())));
-        let s3 = StopCause::Dropped;
-        assert_eq!(false, s0.has_error());
-        assert_eq!(true, s1.has_error());
-        assert_eq!(true, s2.has_error());
-        assert_eq!(false, s3.has_error());
+
+        let returned = StopCause::Returned(Box::new(()));
+        let stopped  = StopCause::Stopped;
+        let failed   = StopCause::Failed(Box::new(StringError("TEST".to_string())));
+        let killed   = StopCause::Killed(Box::new(StringError("TEST".to_string())));
+        let dropped  = StopCause::Dropped;
+        assert_eq!(false, returned.has_error());
+        assert_eq!(false, stopped.has_error());
+        assert_eq!(true, failed.has_error());
+        assert_eq!(true, killed.has_error());
+        assert_eq!(false, dropped.has_error());
         // Exercise the Debug and Display code
         assert_eq!(
-            format!("{:?} / {:?} / {:?} / {:?}", s0, s1, s2, s3),
-            "Actor stopped / Actor failed: TEST / Actor was killed: TEST / Actor was dropped"
+            format!("{:?} / {:?} / {:?} / {:?} / {:?}", returned, stopped, failed, killed, dropped),
+            "Actor returned / Actor stopped / Actor failed: TEST / Actor was killed: TEST / Actor was dropped"
         );
     }
 );
